@@ -252,10 +252,12 @@ Not all tests are saved here but they follow the same general formula as the 4 i
    - Data Duplication & Exclusions:
      -Duplication
      -Unnecessary Joins
-   - Syntax & Formatting Imperfections:
+   - Failure to understand database schema
+   -  Syntax & Formatting Imperfections:
      -Ambiguous Columns
      -Failing to apply BODMAS
-   -Failure to understand database schema
+
+
 ---
 
 ## Future Work
