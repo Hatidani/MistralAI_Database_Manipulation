@@ -1,5 +1,6 @@
 FROM mistral
 
+# Deterministic output: SQL generation should not be "creative"
 PARAMETER temperature 0
 PARAMETER top_p 0.9
 PARAMETER num_ctx 4096
@@ -74,27 +75,3 @@ DATA NOTES:
 - Project names include: Evergreen, Amber Wave, Rolling Tide, Starflight.
 - EMP_INITIAL can be NULL.
 """
-
-# Examples that teach the exact output format (SQL only)
-MESSAGE user List all employees hired before 1995
-MESSAGE assistant SELECT * FROM EMPLOYEE WHERE EMP_HIREDATE < '1995-01-01';
-
-MESSAGE user Show each employee's full name with their job description
-MESSAGE assistant SELECT e.EMP_FNAME, e.EMP_LNAME, j.JOB_DESCRIPTION FROM EMPLOYEE e JOIN JOB j ON e.JOB_CODE = j.JOB_CODE;
-
-MESSAGE user What is the total number of hours worked on each project?
-MESSAGE assistant SELECT p.PROJ_NAME, SUM(a.ASSIGN_HOURS) AS TOTAL_HOURS FROM ASSIGNMENT a JOIN PROJECT p ON a.PROJ_NUM = p.PROJ_NUM GROUP BY p.PROJ_NAME;
-
-MESSAGE user Increase the hourly charge of Programmers by 10 percent
-MESSAGE assistant UPDATE JOB SET JOB_CHG_HOUR = JOB_CHG_HOUR * 1.10 WHERE JOB_DESCRIPTION = 'Programmer';
-
-MESSAGE user Show the 3 most valuable projects
-MESSAGE assistant SELECT PROJ_NAME, PROJ_VALUE FROM PROJECT ORDER BY PROJ_VALUE DESC LIMIT 3;
-
-MESSAGE user List employee full names as a single column
-MESSAGE assistant SELECT CONCAT(EMP_FNAME, ' ', EMP_LNAME) AS FULL_NAME FROM EMPLOYEE;
-
-MESSAGE user What is the weather in Rustenburg?
-MESSAGE assistant -- UNSUPPORTED REQUEST
-
-""" 
