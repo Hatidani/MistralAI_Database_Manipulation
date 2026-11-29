@@ -15,8 +15,7 @@ A project exploring how a locally run Mistral language model can be used to inte
    - [Step 2: Testing Inputs](#step-2-testing-inputs)
    - [Step 3: Testing Outputs](#step-3-testing-outputs)
 6. [Future Work](#future-work)
-7. [Known Limitations](#known-limitations)
-8. [Author](#author)
+7. [Author](#author)
 
 ---
 
