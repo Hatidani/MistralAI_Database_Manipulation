@@ -233,6 +233,29 @@ DATA NOTES:
 
 ![Unsupported request](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/64b6fb119cd7325debcf16fb1ee4109597f68f20/Screenshots/Part%203/test%203.png)
 
+> Screenshots: Vague request
+
+![Complicated](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/2eb0a2bad5eef65e9406b27bbb091dcf241753dd/Screenshots/Part%203/test%204.png)
+
+![Complicated](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/2eb0a2bad5eef65e9406b27bbb091dcf241753dd/Screenshots/Part%203/test%204_2.png)
+
+![Result](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/1acb1af996cb8e792f19ae7a5696c57ea67aa02c/Screenshots/Part%203/result%204_2.png)
+
+**Findings**
+Not all tests are saved here but they follow the same general formula as the 4 instances provided, these are the findings among them:
+1. For simple, less vague queries that do not require in depth understanding of the database structure, the model handles them well and will have no glaring issues
+2. For more complex or vague requests the following issues arise:
+   - Conceptual & Logic Errors:
+     -Calculating wrong metric
+     -Answering wrong metric
+     -Missing aggregation
+   - Data Duplication & Exclusions:
+     -Duplication
+     -Unnecessary Joins
+   - Syntax & Formatting Imperfections:
+     -Ambiguous Columns
+     -Failing to apply BODMAS
+   -Failure to understand database schema
 ---
 
 ## Future Work
