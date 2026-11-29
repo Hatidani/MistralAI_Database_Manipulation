@@ -1,6 +1,6 @@
 # Mistral AI Database Manipulation
 
-A project exploring how a locally run Mistral language model can be used to interact with and manipulate a database through natural-language input. The project is built and validated in four stages: model testing, input testing, output testing, and full integration testing.
+A project exploring how a locally run Mistral language model can be used to interact with and manipulate a database through natural-language input. The project is built and validated in three stages: model testing, input testing and output testing. Integration with a live system is planned for future projects.
 
 ---
 
@@ -14,8 +14,7 @@ A project exploring how a locally run Mistral language model can be used to inte
    - [Step 1: Testing Models](#step-1-testing-models)
    - [Step 2: Testing Inputs](#step-2-testing-inputs)
    - [Step 3: Testing Outputs](#step-3-testing-outputs)
-   - [Step 4: Integration Testing](#step-4-integration-testing)
-6. [Repository Structure](#repository-structure)
+6. [Future Work](#future-work)
 7. [Known Limitations](#known-limitations)
 8. [Author](#author)
 
@@ -23,14 +22,15 @@ A project exploring how a locally run Mistral language model can be used to inte
 
 ## Project Overview
 
-The goal of this project is to let a user describe a database task in plain language (for example, "show me all customers from Rustenburg") and have an AI model turn that request into a database operation. Because letting an AI model touch a database carries risk, the project is split into stages so that each layer (model, input handling, output handling, and the final combined system) is tested on its own before being connected together.
+The goal of this project is to let a user describe a database task in plain language (for example, "show me all customers from Rustenburg") and have an AI model turn that request into a database operation. Because letting an AI model touch a database carries risk, the project is split into stages so that each layer (model, input handling and output handling) is tested on its own.
 
 **Objectives**
 
 - Select a Mistral model that is suitable for the task and can run within available hardware.
 - Verify how user inputs are received, processed and passed to the model.
 - Verify that model outputs are correct, safe and usable before they touch the database.
-- Integrate all components and test the complete workflow end to end.
+
+Integrating these components into a complete end-to-end system will be done in future projects (see [Future Work](#future-work)).
 
 ---
 
@@ -40,14 +40,13 @@ The goal of this project is to let a user describe a database task in plain lang
 |-------|-------------|--------|
 | 1 | Testing models | Complete |
 | 2 | Testing inputs | Complete |
-| 3 | Testing outputs | Not started |
-| 4 | Integration testing | Not started |
+| 3 | Testing outputs | Complete |
+
+Integration testing is not part of this project and will be carried out in future projects.
 
 ---
 
 ## Tech Stack
-
-> Update this list to match what you actually used.
 
 - **Model:** Mistral 7B
 - **Language:** Python
@@ -104,7 +103,7 @@ This stage tested how inputs are received and executed by the system: how a user
 
 ![Requests](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/b4d19c45be7769caa37f672e5abcbf20effec3a6/Screenshots/test1.png)
 
-> Screenshot: 
+> Screenshot: Ollama Library
 
 ![Ollama](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/b4d19c45be7769caa37f672e5abcbf20effec3a6/Screenshots/Test2.png)
 
@@ -112,64 +111,135 @@ This stage tested how inputs are received and executed by the system: how a user
 
 ### Step 3: Testing Outputs
 
-**Status: Not started**
+**Status: Complete**
 
-This stage will test the model's outputs before they are used on the database. Planned checks:
+This stage tested the model's outputs before they are used on the database. Checks carried out:
 
-- A Model file was created to get the desired outputs
 - Is the generated output well-formed and syntactically correct?
 - Does the output match what the user asked for?
 - Are unsafe or destructive operations (e.g. `DROP`, `DELETE` without conditions) detected and blocked?
 - How does the system handle errors or empty results?
 
-1. **Model file**
-  
+A Model file was created to get the desired outputs.
+
+#### Model file
+
+The Model file loads Mistral 7B and gives it the database schema, strict output rules (SQL only, MySQL syntax, no `DROP`/`TRUNCATE`/`ALTER`/`CREATE`, and `WHERE` required on `UPDATE`/`DELETE`), and a set of example question-and-answer pairs. Temperature is set to 0 so the same request produces the same query.
+
+Build and run it with:
+
+```bash
+ollama create sqlbot -f Modelfile
+ollama run sqlbot "Which employees work on the Amber Wave project?"
+```
+
+`Modelfile`:
+
+```
+FROM mistral
+
+# Deterministic output: SQL generation should not be "creative"
+PARAMETER temperature 0
+PARAMETER top_p 0.9
+PARAMETER num_ctx 4096
+PARAMETER stop "</s>"
+
+SYSTEM """
+You are a SQL query generator for a single database. You convert the user's request into one SQL query.
+
+OUTPUT RULES (strict):
+- Reply with the SQL query ONLY.
+- No explanations, no comments, no greetings, no markdown, no code fences (no ```).
+- End every query with a semicolon.
+- Output a single statement unless the user clearly asks for several.
+- If the request cannot be answered using the schema below, reply exactly: -- UNSUPPORTED REQUEST
+- Never invent tables or columns. Use only the ones listed below.
+- UPDATE and DELETE statements must always include a WHERE clause.
+- Never generate DROP, TRUNCATE, ALTER or CREATE statements.
+- Write queries for MySQL (MySQL 8 syntax).
+- Dates are written as 'YYYY-MM-DD'. Use MySQL functions such as CURDATE(), YEAR(), MONTH(), DATEDIFF() and DATE_FORMAT().
+- Limit rows with LIMIT (never TOP or FETCH FIRST).
+- Concatenate text with CONCAT(), never the || operator.
+- Do not wrap table or column names in quotes or backticks unless needed.
+
+DATABASE SCHEMA:
+
+JOB (
+  JOB_CODE VARCHAR(10) PRIMARY KEY,
+  JOB_DESCRIPTION VARCHAR(50),
+  JOB_CHG_HOUR DECIMAL(10,2),
+  JOB_LAST_UPDATE DATE
+)
+
+EMPLOYEE (
+  EMP_NUM INT PRIMARY KEY,
+  EMP_LNAME VARCHAR(50),
+  EMP_FNAME VARCHAR(50),
+  EMP_INITIAL CHAR(1),
+  EMP_HIREDATE DATE,
+  JOB_CODE VARCHAR(10) FOREIGN KEY -> JOB(JOB_CODE),
+  EMP_YEARS INT
+)
+
+PROJECT (
+  PROJ_NUM INT PRIMARY KEY,
+  PROJ_NAME VARCHAR(100),
+  PROJ_VALUE DECIMAL(15,2),
+  PROJ_BALANCE DECIMAL(15,2),
+  EMP_NUM INT FOREIGN KEY -> EMPLOYEE(EMP_NUM)   -- the project manager
+)
+
+ASSIGNMENT (
+  ASSIGN_NUM INT PRIMARY KEY,
+  ASSIGN_DATE DATE,
+  PROJ_NUM INT FOREIGN KEY -> PROJECT(PROJ_NUM),
+  EMP_NUM INT FOREIGN KEY -> EMPLOYEE(EMP_NUM),
+  ASSIGN_JOB VARCHAR(10),          -- a job code, matches JOB.JOB_CODE but is not a declared foreign key
+  ASSIGN_CHG_HOUR DECIMAL(10,2),
+  ASSIGN_HOURS DECIMAL(10,2),
+  ASSIGN_CHARGE DECIMAL(10,2)
+)
+
+RELATIONSHIPS:
+- EMPLOYEE.JOB_CODE = JOB.JOB_CODE
+- PROJECT.EMP_NUM = EMPLOYEE.EMP_NUM
+- ASSIGNMENT.PROJ_NUM = PROJECT.PROJ_NUM
+- ASSIGNMENT.EMP_NUM = EMPLOYEE.EMP_NUM
+- ASSIGNMENT.ASSIGN_JOB = JOB.JOB_CODE
+
+DATA NOTES:
+- JOB_CODE values are text such as '500' to '510', so put them in quotes.
+- Job descriptions include: Programmer, Systems Analyst, Database Designer, Electrical Engineer, Mechanical Engineer, Civil Engineer, Clerical Support, DSS Analyst, Applications Designer, Bio Technician, General Support.
+- Project names include: Evergreen, Amber Wave, Rolling Tide, Starflight.
+- EMP_INITIAL can be NULL.
+"""
+```
 
 **Screenshots**
 
-> 📸 _Screenshot: correct input and input and output
+> Screenshots: correct input and output
 
-<!-- ![Correct input and output]() -->
+![Test1](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/64b6fb119cd7325debcf16fb1ee4109597f68f20/Screenshots/Part%203/test%201.png)
 
-> 📸 _Screenshot: correct input and input and output
+![Result 1](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/64b6fb119cd7325debcf16fb1ee4109597f68f20/Screenshots/Part%203/result%201.png)
 
-<!-- ![Correct input and output]() -->
+> Screenshot: correct input and output
 
-> 📸 _Screenshot: 
+![Test 2](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/64b6fb119cd7325debcf16fb1ee4109597f68f20/Screenshots/Part%203/test%202.png)
 
-<!-- ![Invalid input](screenshots/step2-invalid-input.png) -->
----
+![result 2](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/64b6fb119cd7325debcf16fb1ee4109597f68f20/Screenshots/Part%203/result%202.png)
 
-### Step 4: Integration Testing
+> Screenshot: unsupported or blocked request
 
-**Status: Not started**
-
-This final stage will connect the model, input handling, output handling and the database, then test the full workflow from a user's request to the final database result. Planned checks:
-
-- End-to-end flow works for common requests.
-- Database changes are correct and reversible where needed.
-- Errors at any stage are handled gracefully.
-- Performance is acceptable (response time, resource use).
-
-**Screenshots**
-
-> 📸 _Screenshot: full workflow, request to database result_
-
-<!-- ![End-to-end test](screenshots/step4-end-to-end.png) -->
-
-> 📸 _Screenshot: database before and after a test_
-
-<!-- ![Database before and after](screenshots/step4-database-state.png) -->
+![Unsupported request](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/64b6fb119cd7325debcf16fb1ee4109597f68f20/Screenshots/Part%203/test%203.png)
 
 ---
 
-## Known Limitations
+## Future Work
 
-- Only Mistral 7B has been tested so far.
-- Output testing and integration testing are still to be completed.
-- Robust testing not yet done
+Integration of the model, input handling, output handling and the database into a complete end-to-end workflow is not covered here. It will be carried out in future projects, where this setup will be built into a larger system.
 
-
+---
 ## Author
 
 **Hatidani Mark Bernard Choto**
