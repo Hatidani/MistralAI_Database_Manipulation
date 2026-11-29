@@ -79,14 +79,8 @@ The first stage was to evaluate which model to use. After testing, **Mistral 7B*
 -After research because of its open-weight models, such as the compact Ministral 3 family and Mistral Small 4, deliver high accuracy in SQL generation and structured JSON formatting while remaining small enough to run smoothly on local consumer hardware. Keeping the model on your own machine ensures sensitive schemas and customer records never leave your environment, removes per-token API costs for high-volume batch operations, and provides fast, offline query generation with low latency.
 
 **Screenshots**
+![Model Installation and test run](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/b4d19c45be7769caa37f672e5abcbf20effec3a6/Screenshots/Model%20installation.png)
 
-> 📸 _Screenshot: model setup / installation_
-
-<!-- ![Model setup](screenshots/step1-model-setup.png) -->
-
-> 📸 _Screenshot: model responding to a test prompt_
-
-<!-- ![Model test prompt](screenshots/step1-test-prompt.png) -->
 
 ### Step 2: Testing Inputs
 
@@ -96,33 +90,23 @@ This stage tested how inputs are received and executed by the system: how a user
 
 **What was tested**
 
+1. Testing how passing inputs to model via ollama https with different libraries, namely Requests and Ollama, will deal with outputs and in which case I can use either
 
 **Findings**
 
-- _[Add what you observed about how inputs were executed]_
-- _[Add any issues found and how they were handled]_
-
-**Example test cases**
-
-| # | Input | Expected behaviour | Actual behaviour | Result |
-|---|-------|--------------------|------------------|--------|
-| 1 | _[input]_ | _[expected]_ | _[actual]_ | Pass / Fail |
-| 2 | _[input]_ | _[expected]_ | _[actual]_ | Pass / Fail |
-| 3 | _[input]_ | _[expected]_ | _[actual]_ | Pass / Fail |
+- Streaming inputs using requests library allows for more user feedback as it streams inputs as they come in, but has a higher coding complexity, which may allow for more flexibility
+- Ollama library seems more viable for instances with no immediate user feedback for less code complexity
+- Model file structuring must be modified until the output comes out as needed for following step.
 
 **Screenshots**
 
-> 📸 _Screenshot: a basic input being executed_
+> Screenshot: Requests Library
 
-<!-- ![Basic input](screenshots/step2-basic-input.png) -->
+![Requests](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/b4d19c45be7769caa37f672e5abcbf20effec3a6/Screenshots/test1.png)
 
-> 📸 _Screenshot: an input with conditions or filters_
+> Screenshot: 
 
-<!-- ![Filtered input](screenshots/step2-filtered-input.png) -->
-
-> 📸 _Screenshot: an invalid or unexpected input_
-
-<!-- ![Invalid input](screenshots/step2-invalid-input.png) -->
+![Ollama](https://github.com/Hatidani/MistralAI_Database_Manipulation/blob/b4d19c45be7769caa37f672e5abcbf20effec3a6/Screenshots/Test2.png)
 
 ---
 
@@ -132,21 +116,28 @@ This stage tested how inputs are received and executed by the system: how a user
 
 This stage will test the model's outputs before they are used on the database. Planned checks:
 
+- A Model file was created to get the desired outputs
 - Is the generated output well-formed and syntactically correct?
 - Does the output match what the user asked for?
 - Are unsafe or destructive operations (e.g. `DROP`, `DELETE` without conditions) detected and blocked?
 - How does the system handle errors or empty results?
 
+1. **Model file**
+  
+
 **Screenshots**
 
-> 📸 _Screenshot: a correct output_
+> 📸 _Screenshot: correct input and input and output
 
-<!-- ![Correct output](screenshots/step3-correct-output.png) -->
+<!-- ![Correct input and output]() -->
 
-> 📸 _Screenshot: an incorrect or blocked output_
+> 📸 _Screenshot: correct input and input and output
 
-<!-- ![Blocked output](screenshots/step3-blocked-output.png) -->
+<!-- ![Correct input and output]() -->
 
+> 📸 _Screenshot: 
+
+<!-- ![Invalid input](screenshots/step2-invalid-input.png) -->
 ---
 
 ### Step 4: Integration Testing
